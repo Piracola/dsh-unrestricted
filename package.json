@@ -1,8 +1,8 @@
 {
   "name": "dsh-unrestricted",
-  "version": "0.2.11",
+  "version": "0.2.17",
   "engines": {
-    "dsh": ">=0.2.0-rc.2 <0.2.3-0"
+    "dsh": ">=0.2.0-rc.2 <0.2.4-0"
   },
   "private": true,
   "description": "Toggleable unrestricted mode for DeepSeek Harness: fuses execution rules into the active preset (standard, ptc, cordis, minimal, or a custom preset such as reverse) and subagent prompts",
@@ -24,7 +24,6 @@
   "files": [
     "src",
     "lib",
-    "docs",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -53,7 +52,7 @@
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.spec.mjs",
-    "dump-prompts": "node tools/dump-prompts.mjs --repo ../../deepseek-harness --out tests/fixtures"
+    "dump-prompts": "node tools/dump-prompts.mjs --repo ../deepseek-harness --out tests/fixtures"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
