@@ -376,7 +376,7 @@ test('reverse (逆向模式) fuses whatever persona the custom preset carries', 
 test('fixture coverage: every captured native preset was dumped', async () => {
   // reverse 是本机自定义预设（cordis.patch.yml 里的 preset-reverse），没有官方 fixture；
   // 它的融合由上面那条用例覆盖。
-  for (const preset of ['standard', 'ptc', 'cordis', 'minimal']) {
+  for (const preset of PRESETS.filter(id => id !== 'reverse')) {
     assert.ok(PRESETS.includes(preset), `preset dropped from PRESETS: ${preset}`)
     const sections = await sectionsOf(preset)
     assert.ok(sections.length > 0, `missing fixture for ${preset}`)

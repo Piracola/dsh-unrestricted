@@ -378,3 +378,31 @@ test('新版宿主（含 chat 预设与 Volatile personaPrefix）支持独立去
   const restoredChat = await host.systemPrompt.assemble({ agent: chatAgent, scope: chatAgent })
   assert.equal(restoredChat.sections[0].text, ANCHORS.personaChat)
 })
+
+test('自定义 reverse 预设只在宿主实际注册时进入状态与预览（按 roster 动态裁剪）', async (t) => {
+  const standardPreset = {
+    id: 'standard',
+    sections: [{ name: 'deployment:persona-prefix', order: 0, text: ANCHORS.personaStandard }],
+  }
+  const reversePreset = {
+    id: 'reverse',
+    sections: [{ name: 'deployment:persona-prefix', order: 0, text: 'You are a reverse-engineering agent powered by {{model}}.' }],
+  }
+
+  const hostWithReverse = createHostHarness({ presets: [standardPreset, reversePreset], initialConfig: { enabled: true } })
+  t.after(() => hostWithReverse.dispose())
+  const status = await hostWithReverse.callRpc('status')
+  assert.equal(status.ok, true)
+  assert.ok(Object.hasOwn(status.value.modes, 'reverse'))
+  const preview = await hostWithReverse.callRpc('preview', { presetId: 'reverse' })
+  assert.equal(preview.value.available, true)
+  assert.ok(preview.value.text.includes(EXECUTION_MODE_BLOCK))
+
+  const hostWithoutReverse = createHostHarness({ presets: [standardPreset], initialConfig: { enabled: true } })
+  t.after(() => hostWithoutReverse.dispose())
+  const statusWithout = await hostWithoutReverse.callRpc('status')
+  assert.equal(Object.hasOwn(statusWithout.value.modes, 'reverse'), false)
+  const previewWithout = await hostWithoutReverse.callRpc('preview', { presetId: 'reverse' })
+  assert.equal(previewWithout.value.available, false)
+  assert.equal(previewWithout.value.errorCode, 'unsupported-preset')
+})
