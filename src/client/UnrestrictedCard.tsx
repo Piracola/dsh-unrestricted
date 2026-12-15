@@ -30,7 +30,7 @@ export type UnrestrictedCardProps =
   & PropsLocale<'settings.unrestricted'>
   & InjectFace<UnrestrictedCardInjected>
 
-/** Mode rows in display order, with their locale label and description keys. */
+/** 按宿主显示顺序排列的内置预设行及其多语言文案键。 */
 const MODE_ROWS: ReadonlyArray<{
   id: string
   labelKey: UnrestrictedLocaleKey
@@ -38,11 +38,15 @@ const MODE_ROWS: ReadonlyArray<{
   presetKey: UnrestrictedLocaleKey
 }> = [
   { id: 'standard', labelKey: 'modeStandard', descKey: 'modeStandardDesc', presetKey: 'presetStandard' },
+  { id: 'chat', labelKey: 'modeChat', descKey: 'modeChatDesc', presetKey: 'presetChat' },
   { id: 'ptc', labelKey: 'modePtc', descKey: 'modePtcDesc', presetKey: 'presetPtc' },
   { id: 'cordis', labelKey: 'modeCordis', descKey: 'modeCordisDesc', presetKey: 'presetCordis' },
   { id: 'minimal', labelKey: 'modeMinimal', descKey: 'modeMinimalDesc', presetKey: 'presetMinimal' },
   { id: 'reverse', labelKey: 'modeReverse', descKey: 'modeReverseDesc', presetKey: 'presetReverse' },
 ]
+
+/** 兼容旧版宿主（无 chat 预设）以及初始加载前默认展示的 4 项基础预设；本机自定义的 reverse 只在宿主实际注册后出现。 */
+const DEFAULT_MODE_ROWS = MODE_ROWS.filter(row => row.id !== 'chat' && row.id !== 'reverse')
 
 /** Known host issue strings/codes mapped to localized dictionary keys. */
 const ISSUE_LOCALE_KEYS: Readonly<Record<string, UnrestrictedLocaleKey>> = {
@@ -233,6 +237,11 @@ export function UnrestrictedCard(props: UnrestrictedCardProps) {
       .join('；')
   }
 
+  const matchedModeRows = status === null
+    ? DEFAULT_MODE_ROWS
+    : MODE_ROWS.filter(row => Object.hasOwn(status.modes, row.id))
+  const visibleModeRows = matchedModeRows.length > 0 ? matchedModeRows : DEFAULT_MODE_ROWS
+
   return (
     <div className="dsh-unrestricted-root" aria-busy={view.busy}>
       {/* Card 1: Master Toggle */}
@@ -422,7 +431,7 @@ export function UnrestrictedCard(props: UnrestrictedCardProps) {
         <p className="dsh-unrestricted-note">{t('statusSubtitle')}</p>
 
         <ul className="dsh-unrestricted-modes">
-          {MODE_ROWS.map((row) => {
+          {visibleModeRows.map((row) => {
             const mode = status?.modes[row.id]
             const entry = view.previews[row.id]
             const isOpen = openPreview === row.id
